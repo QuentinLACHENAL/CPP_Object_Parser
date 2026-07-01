@@ -1,0 +1,31 @@
+# === SCOP .gitignore ===
+
+# Folders requested to be untracked
+docs/
+
+# Project binaries
+/scop
+/scop_bonus
+*.out
+
+# Objects & build artifacts
+*.o
+*.d
+obj/
+obj_bonus/
+build/
+.cache/
+
+# Compiled libraries
+*.a
+*.so
+*.dylib
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+._*
+compile_commands.json
