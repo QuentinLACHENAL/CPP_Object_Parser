@@ -1,0 +1,38 @@
+#include "render/Camera.hpp"
+
+#include <algorithm>
+#include <cmath>
+
+namespace scop {
+
+Vec3 Camera::computeEye() const {
+    float cp = std::cos(_pitch);
+    return _center + Vec3{ _distance * cp * std::sin(_yaw),
+                           _distance * std::sin(_pitch),
+                           _distance * cp * std::cos(_yaw) };
+}
+
+void Camera::frame(const Mesh& mesh, float aspect) {
+    _aspect = aspect;
+    _center = mesh.centroid;
+    _radius = mesh.radius;
+
+    // Distance so the object's radius fits vertically, with a small margin.
+    _distance = (_radius / std::tan(_fovY * 0.5f)) * 1.4f;
+    _yaw = 0.0f;
+    _pitch = 0.0f;
+    _up = Vec3{0.0f, 1.0f, 0.0f};
+}
+
+Mat4 Camera::view() const {
+    return Mat4::lookAt(computeEye(), _center, _up);
+}
+
+Mat4 Camera::projection() const {
+    // Recomputed from the live distance so zoom never clips the object.
+    float nearP = std::max(0.01f, _distance - _radius * 2.0f);
+    float farP = _distance + _radius * 4.0f;
+    return Mat4::perspective(_fovY, _aspect, nearP, farP);
+}
+
+} // namespace scop
