@@ -15,9 +15,24 @@ App::App(const std::string& objPath, Mesh mesh)
     _renderer.upload(_mesh);
     _camera.frame(_mesh, _window.aspect());
 
+    // Movement speed scales with object size so it feels the same on any model.
+    _moveSpeed = _mesh.radius;
+
     std::cout << "scop - loaded " << objPath << " (" << _mesh.triangleCount()
               << " triangles)\n"
+              << "  move:  W/S = +/-Y   A/D = -/+X   Q/E = -/+Z\n"
               << "  ESC:   quit\n";
+}
+
+void App::processInput(float dt) {
+    Vec3 dir{0, 0, 0};
+    if (_window.isKeyPressed(GLFW_KEY_W)) dir.y += 1.0f;
+    if (_window.isKeyPressed(GLFW_KEY_S)) dir.y -= 1.0f;
+    if (_window.isKeyPressed(GLFW_KEY_D)) dir.x += 1.0f;
+    if (_window.isKeyPressed(GLFW_KEY_A)) dir.x -= 1.0f;
+    if (_window.isKeyPressed(GLFW_KEY_E)) dir.z += 1.0f;
+    if (_window.isKeyPressed(GLFW_KEY_Q)) dir.z -= 1.0f;
+    _offset += dir * (_moveSpeed * dt);
 }
 
 void App::update(float dt) {
@@ -28,9 +43,11 @@ void App::render() {
     glClearColor(0.10f, 0.10f, 0.12f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    // model = spin-around-gravity-center. Read right-to-left: recenter on the
-    // centroid, then rotate about the vertical (Y) axis there.
-    Mat4 model = Mat4::rotateY(_angle)
+    // model = move * spin-around-gravity-center.
+    // Read right-to-left: recenter on the centroid, rotate about the vertical
+    // (Y) axis there, then apply the user's translation.
+    Mat4 model = Mat4::translate(_offset)
+               * Mat4::rotateY(_angle)
                * Mat4::translate(_mesh.centroid * -1.0f);
 
     _camera.setAspect(_window.aspect());
@@ -66,6 +83,7 @@ void App::run() {
             dt = 0.1f;
 
         _window.pollEvents();
+        processInput(dt);
         update(dt);
 
         render();
