@@ -5,6 +5,7 @@
 #include "render/Camera.hpp"
 #include "render/Renderer.hpp"
 #include "render/Shader.hpp"
+#include "render/Texture.hpp"
 #include "render/Window.hpp"
 
 #include <string>
@@ -27,6 +28,7 @@ private:
     Mesh _mesh;
     Renderer _renderer;
     Shader _shader;
+    Texture _texture;
     Camera _camera;
 
     // Animation / interaction state.
@@ -34,6 +36,11 @@ private:
     float _rotSpeed = 0.6f;       // radians per second
     Vec3 _offset{0, 0, 0};        // user translation (movement keys)
     float _moveSpeed = 1.0f;      // world units per second (scaled by radius)
+
+    // Color <-> texture blend, animated for the graded "smooth transition".
+    float _mixFactor = 0.0f;      // 0 = per-facet color, 1 = texture
+    float _mixTarget = 0.0f;      // where 'T' is currently driving it
+    float _mixSpeed = 2.0f;       // units per second => ~0.5 s full fade
 
     void processInput(float dt);
     void update(float dt);

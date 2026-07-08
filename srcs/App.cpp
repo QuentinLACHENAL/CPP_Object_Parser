@@ -2,6 +2,7 @@
 
 #include <glad/gl.h>
 
+#include <algorithm>
 #include <iostream>
 #include <utility>
 
@@ -10,7 +11,8 @@ namespace scop {
 App::App(const std::string& objPath, Mesh mesh)
     : _window(1280, 720, "scop"),
       _mesh(std::move(mesh)),
-      _shader("shaders/object.vert", "shaders/object.frag") {
+      _shader("shaders/object.vert", "shaders/object.frag"),
+      _texture("assets/texture.bmp") {
     // Mesh is already parsed and validated by the caller (before any GL exists).
     _renderer.upload(_mesh);
     _camera.frame(_mesh, _window.aspect());
@@ -21,6 +23,7 @@ App::App(const std::string& objPath, Mesh mesh)
     std::cout << "scop - loaded " << objPath << " (" << _mesh.triangleCount()
               << " triangles)\n"
               << "  move:  W/S = +/-Y   A/D = -/+X   Q/E = -/+Z\n"
+              << "  T:     toggle color <-> texture (smooth fade)\n"
               << "  ESC:   quit\n";
 }
 
@@ -33,10 +36,26 @@ void App::processInput(float dt) {
     if (_window.isKeyPressed(GLFW_KEY_E)) dir.z += 1.0f;
     if (_window.isKeyPressed(GLFW_KEY_Q)) dir.z -= 1.0f;
     _offset += dir * (_moveSpeed * dt);
+
+    // 'T' flips the target; the actual factor eases toward it in update().
+    if (_window.consumeKeyPress(GLFW_KEY_T))
+        _mixTarget = (_mixTarget > 0.5f) ? 0.0f : 1.0f;
+}
+
+// Ease a value toward a target at a fixed rate (for smooth, reversible fades).
+static float easeToward(float value, float target, float step) {
+    if (value < target)
+        return std::min(value + step, target);
+    if (value > target)
+        return std::max(value - step, target);
+    return value;
 }
 
 void App::update(float dt) {
     _angle += _rotSpeed * dt;
+
+    // Color <-> texture transition (~0.5 s end to end), reversible.
+    _mixFactor = easeToward(_mixFactor, _mixTarget, _mixSpeed * dt);
 }
 
 void App::render() {
@@ -52,10 +71,14 @@ void App::render() {
 
     _camera.setAspect(_window.aspect());
 
+    _texture.bind(0);
+
     _shader.use();
     _shader.setMat4("uModel", model);
     _shader.setMat4("uView", _camera.view());
     _shader.setMat4("uProjection", _camera.projection());
+    _shader.setFloat("uMixFactor", _mixFactor);
+    _shader.setInt("uTexture", 0);
 
     _renderer.draw();
 
