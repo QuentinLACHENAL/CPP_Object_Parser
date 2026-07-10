@@ -38,6 +38,7 @@ Window::Window(int width, int height, const std::string& title)
     glfwSetWindowUserPointer(_window, this);
     glfwSetFramebufferSizeCallback(_window, framebufferSizeCallback);
     glfwSetKeyCallback(_window, keyCallback);
+    glfwSetScrollCallback(_window, scrollCallback);
 
     glViewport(0, 0, width, height);
     glEnable(GL_DEPTH_TEST); // hidden-surface removal (graded: "hidden sides")
@@ -85,6 +86,20 @@ bool Window::consumeKeyPress(int key) {
     return true;
 }
 
+void Window::mousePos(double& x, double& y) const {
+    glfwGetCursorPos(_window, &x, &y);
+}
+
+bool Window::isMouseButtonPressed(int button) const {
+    return glfwGetMouseButton(_window, button) == GLFW_PRESS;
+}
+
+double Window::consumeScrollY() {
+    double s = _scrollY;
+    _scrollY = 0.0;
+    return s;
+}
+
 void Window::framebufferSizeCallback(GLFWwindow* win, int w, int h) {
     auto* self = static_cast<Window*>(glfwGetWindowUserPointer(win));
     if (self) {
@@ -101,6 +116,12 @@ void Window::keyCallback(GLFWwindow* win, int key, int /*scancode*/, int action,
     auto* self = static_cast<Window*>(glfwGetWindowUserPointer(win));
     if (self && action == GLFW_PRESS)
         self->_justPressed.insert(key);
+}
+
+void Window::scrollCallback(GLFWwindow* win, double /*xoffset*/, double yoffset) {
+    auto* self = static_cast<Window*>(glfwGetWindowUserPointer(win));
+    if (self)
+        self->_scrollY += yoffset;
 }
 
 } // namespace scop

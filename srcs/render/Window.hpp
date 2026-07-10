@@ -39,6 +39,11 @@ public:
     // toggles like the color/texture switch, where held-key repeats are wrong).
     bool consumeKeyPress(int key);
 
+    // Pointer input (used by the bonus orbit camera; harmless otherwise).
+    void mousePos(double& x, double& y) const;
+    bool isMouseButtonPressed(int button) const;
+    double consumeScrollY(); // accumulated wheel delta since the last call
+
     int width() const { return _width; }
     int height() const { return _height; }
     float aspect() const { return static_cast<float>(_width) / static_cast<float>(_height); }
@@ -51,9 +56,12 @@ private:
 
     // Key-down events recorded by keyCallback, drained by consumeKeyPress.
     std::unordered_set<int> _justPressed;
+    // Wheel delta accumulated by scrollCallback, drained by consumeScrollY.
+    double _scrollY = 0.0;
 
     static void framebufferSizeCallback(GLFWwindow* win, int w, int h);
     static void keyCallback(GLFWwindow* win, int key, int scancode, int action, int mods);
+    static void scrollCallback(GLFWwindow* win, double xoffset, double yoffset);
 };
 
 } // namespace scop

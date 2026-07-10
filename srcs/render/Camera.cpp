@@ -19,6 +19,7 @@ void Camera::frame(const Mesh& mesh, float aspect) {
 
     // Distance so the object's radius fits vertically, with a small margin.
     _distance = (_radius / std::tan(_fovY * 0.5f)) * 1.4f;
+    _baseDistance = _distance;
     _yaw = 0.0f;
     _pitch = 0.0f;
     _up = Vec3{0.0f, 1.0f, 0.0f};
@@ -34,5 +35,23 @@ Mat4 Camera::projection() const {
     float farP = _distance + _radius * 4.0f;
     return Mat4::perspective(_fovY, _aspect, nearP, farP);
 }
+
+#ifdef BONUS
+void Camera::orbit(float dYaw, float dPitch) {
+    _yaw += dYaw;
+    // Clamp the pitch just short of the poles so `up` never flips.
+    _pitch = std::clamp(_pitch + dPitch, -1.4f, 1.4f);
+}
+
+void Camera::zoom(float factor) {
+    _distance = std::clamp(_distance * factor, _radius * 0.5f, _radius * 20.0f);
+}
+
+void Camera::resetView() {
+    _yaw = 0.0f;
+    _pitch = 0.0f;
+    _distance = _baseDistance;
+}
+#endif
 
 } // namespace scop

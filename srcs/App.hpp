@@ -42,6 +42,16 @@ private:
     float _mixTarget = 0.0f;      // where 'T' is currently driving it
     float _mixSpeed = 2.0f;       // units per second => ~0.5 s full fade
 
+#ifdef BONUS
+    bool _lighting = true;        // flat Lambert shading (L)
+    bool _triplanar = false;      // non-stretched texture projection (B)
+    bool _wireframe = false;      // glPolygonMode toggle (P)
+    bool _autoRotate = true;      // spin on/off (Space)
+    bool _dragging = false;       // left mouse button held (orbit)
+    double _lastMouseX = 0.0;
+    double _lastMouseY = 0.0;
+#endif
+
     void processInput(float dt);
     void update(float dt);
     void render();

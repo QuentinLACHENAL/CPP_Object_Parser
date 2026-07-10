@@ -11,7 +11,11 @@ namespace scop {
 App::App(const std::string& objPath, Mesh mesh)
     : _window(1280, 720, "scop"),
       _mesh(std::move(mesh)),
+#ifdef BONUS
+      _shader("shaders/bonus/object.vert", "shaders/bonus/object.frag"),
+#else
       _shader("shaders/object.vert", "shaders/object.frag"),
+#endif
       _texture("assets/texture.bmp") {
     // Mesh is already parsed and validated by the caller (before any GL exists).
     _renderer.upload(_mesh);
@@ -24,6 +28,11 @@ App::App(const std::string& objPath, Mesh mesh)
               << " triangles)\n"
               << "  move:  W/S = +/-Y   A/D = -/+X   Q/E = -/+Z\n"
               << "  T:     toggle color <-> texture (smooth fade)\n"
+#ifdef BONUS
+              << "  L:     toggle lighting         B: non-stretched texture\n"
+              << "  Space: auto-rotate on/off      P: wireframe    R: reset view\n"
+              << "  +/-:   rotation speed          drag: orbit     wheel: zoom\n"
+#endif
               << "  ESC:   quit\n";
 }
 
@@ -40,6 +49,38 @@ void App::processInput(float dt) {
     // 'T' flips the target; the actual factor eases toward it in update().
     if (_window.consumeKeyPress(GLFW_KEY_T))
         _mixTarget = (_mixTarget > 0.5f) ? 0.0f : 1.0f;
+
+#ifdef BONUS
+    if (_window.consumeKeyPress(GLFW_KEY_L)) _lighting = !_lighting;
+    if (_window.consumeKeyPress(GLFW_KEY_B)) _triplanar = !_triplanar;
+    if (_window.consumeKeyPress(GLFW_KEY_SPACE)) _autoRotate = !_autoRotate;
+    if (_window.consumeKeyPress(GLFW_KEY_P)) _wireframe = !_wireframe;
+    if (_window.consumeKeyPress(GLFW_KEY_R)) _camera.resetView();
+
+    // Continuous rotation-speed tuning.
+    if (_window.isKeyPressed(GLFW_KEY_EQUAL) || _window.isKeyPressed(GLFW_KEY_KP_ADD))
+        _rotSpeed += 1.0f * dt;
+    if (_window.isKeyPressed(GLFW_KEY_MINUS) || _window.isKeyPressed(GLFW_KEY_KP_SUBTRACT))
+        _rotSpeed = std::max(0.0f, _rotSpeed - 1.0f * dt);
+
+    // Left-drag orbits the camera; the wheel zooms.
+    double mx, my;
+    _window.mousePos(mx, my);
+    if (_window.isMouseButtonPressed(GLFW_MOUSE_BUTTON_LEFT)) {
+        if (_dragging)
+            _camera.orbit(static_cast<float>(mx - _lastMouseX) * 0.005f,
+                          static_cast<float>(my - _lastMouseY) * 0.005f);
+        _dragging = true;
+    } else {
+        _dragging = false;
+    }
+    _lastMouseX = mx;
+    _lastMouseY = my;
+
+    double scroll = _window.consumeScrollY();
+    if (scroll != 0.0)
+        _camera.zoom(scroll > 0.0 ? 0.9f : 1.1f);
+#endif
 }
 
 // Ease a value toward a target at a fixed rate (for smooth, reversible fades).
@@ -52,7 +93,12 @@ static float easeToward(float value, float target, float step) {
 }
 
 void App::update(float dt) {
+#ifdef BONUS
+    if (_autoRotate)
+        _angle += _rotSpeed * dt;
+#else
     _angle += _rotSpeed * dt;
+#endif
 
     // Color <-> texture transition (~0.5 s end to end), reversible.
     _mixFactor = easeToward(_mixFactor, _mixTarget, _mixSpeed * dt);
@@ -71,6 +117,10 @@ void App::render() {
 
     _camera.setAspect(_window.aspect());
 
+#ifdef BONUS
+    glPolygonMode(GL_FRONT_AND_BACK, _wireframe ? GL_LINE : GL_FILL);
+#endif
+
     _texture.bind(0);
 
     _shader.use();
@@ -79,6 +129,13 @@ void App::render() {
     _shader.setMat4("uProjection", _camera.projection());
     _shader.setFloat("uMixFactor", _mixFactor);
     _shader.setInt("uTexture", 0);
+
+#ifdef BONUS
+    _shader.setInt("uLighting", _lighting ? 1 : 0);
+    _shader.setInt("uTriplanar", _triplanar ? 1 : 0);
+    _shader.setFloat("uTexScale", 1.0f / _mesh.radius);
+    _shader.setVec3("uLightDir", -0.4f, -0.8f, -0.6f);
+#endif
 
     _renderer.draw();
 
