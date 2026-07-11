@@ -9,18 +9,18 @@ BONUS_NAME  := scop_bonus
 CXX         := c++
 CC          := cc
 
-# Strict flags for OUR code (C++). glad (vendored C) is built separately with
-# relaxed flags: generated third-party code, not held to our norm.
+# Strict flags for OUR code (C++). glad + miniaudio (vendored C) are built
+# separately with relaxed flags: generated third-party code, not held to our norm.
 CXXFLAGS    := -Wall -Wextra -Werror -std=c++17 -Iincludes -Isrcs -MMD -MP
 CFLAGS      := -Iincludes -MMD -MP
 LDFLAGS     := -lglfw -lGL -ldl
 
 # Bonus = same code with -DBONUS unlocking extra behavior, plus the srcs/bonus
-# tree. Built into a SEPARATE binary and object dir so the mandatory build is
-# byte-for-byte unaffected.
-BONUS_CXXFLAGS := $(CXXFLAGS) -DBONUS
-BONUS_CFLAGS   := $(CFLAGS)
-BONUS_LDFLAGS  := $(LDFLAGS)
+# tree and the miniaudio audio backend. Built into a SEPARATE binary and object
+# dir so the mandatory build is byte-for-byte unaffected.
+BONUS_CXXFLAGS := $(CXXFLAGS) -DBONUS -Ivendor
+BONUS_CFLAGS   := $(CFLAGS) -Ivendor
+BONUS_LDFLAGS  := $(LDFLAGS) -lpthread -lm
 
 # --- Sources -----------------------------------------------------------------
 OBJDIR       := obj
@@ -29,9 +29,9 @@ BONUS_OBJDIR := obj_bonus
 # Mandatory: every .cpp EXCEPT the bonus-only tree.
 CXX_SRCS       := $(shell find srcs -name '*.cpp' -not -path 'srcs/bonus/*')
 C_SRCS         := vendor/glad.c
-# Bonus: all .cpp (incl. srcs/bonus).
+# Bonus: all .cpp (incl. srcs/bonus) + the miniaudio implementation TU.
 BONUS_CXX_SRCS := $(shell find srcs -name '*.cpp')
-BONUS_C_SRCS   := vendor/glad.c
+BONUS_C_SRCS   := vendor/glad.c vendor/miniaudio_impl.c
 
 OBJS        := $(CXX_SRCS:%.cpp=$(OBJDIR)/%.o) $(C_SRCS:%.c=$(OBJDIR)/%.o)
 BONUS_OBJS  := $(BONUS_CXX_SRCS:%.cpp=$(BONUS_OBJDIR)/%.o) \

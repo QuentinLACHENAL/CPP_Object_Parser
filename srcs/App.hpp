@@ -8,6 +8,11 @@
 #include "render/Texture.hpp"
 #include "render/Window.hpp"
 
+#ifdef BONUS
+#include "bonus/Audio.hpp"
+#include "bonus/Background.hpp"
+#endif
+
 #include <string>
 
 namespace scop {
@@ -43,10 +48,15 @@ private:
     float _mixSpeed = 2.0f;       // units per second => ~0.5 s full fade
 
 #ifdef BONUS
+    Audio _audio;                 // synthwave soundtrack
+    Background _background;        // animated synthwave backdrop
+    float _time = 0.0f;           // running clock driving shader animation
     bool _lighting = true;        // flat Lambert shading (L)
     bool _triplanar = false;      // non-stretched texture projection (B)
     bool _wireframe = false;      // glPolygonMode toggle (P)
     bool _autoRotate = true;      // spin on/off (Space)
+    bool _synth = false;          // synthwave mode target (Y)
+    float _synthMix = 0.0f;       // animated 0..1 synthwave amount
     bool _dragging = false;       // left mouse button held (orbit)
     double _lastMouseX = 0.0;
     double _lastMouseY = 0.0;

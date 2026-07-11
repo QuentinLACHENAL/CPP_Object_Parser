@@ -30,6 +30,7 @@ App::App(const std::string& objPath, Mesh mesh)
               << "  T:     toggle color <-> texture (smooth fade)\n"
 #ifdef BONUS
               << "  L:     toggle lighting         B: non-stretched texture\n"
+              << "  Y:     SYNTHWAVE mode (neon + glitch + music)\n"
               << "  Space: auto-rotate on/off      P: wireframe    R: reset view\n"
               << "  +/-:   rotation speed          drag: orbit     wheel: zoom\n"
 #endif
@@ -56,6 +57,13 @@ void App::processInput(float dt) {
     if (_window.consumeKeyPress(GLFW_KEY_SPACE)) _autoRotate = !_autoRotate;
     if (_window.consumeKeyPress(GLFW_KEY_P)) _wireframe = !_wireframe;
     if (_window.consumeKeyPress(GLFW_KEY_R)) _camera.resetView();
+    if (_window.consumeKeyPress(GLFW_KEY_Y)) {
+        _synth = !_synth;
+        if (_synth)
+            _audio.playLoop("assets/audio/synthwave.mp3");
+        else
+            _audio.stop();
+    }
 
     // Continuous rotation-speed tuning.
     if (_window.isKeyPressed(GLFW_KEY_EQUAL) || _window.isKeyPressed(GLFW_KEY_KP_ADD))
@@ -94,8 +102,10 @@ static float easeToward(float value, float target, float step) {
 
 void App::update(float dt) {
 #ifdef BONUS
+    _time += dt;
     if (_autoRotate)
         _angle += _rotSpeed * dt;
+    _synthMix = easeToward(_synthMix, _synth ? 1.0f : 0.0f, 3.0f * dt);
 #else
     _angle += _rotSpeed * dt;
 #endif
@@ -107,6 +117,11 @@ void App::update(float dt) {
 void App::render() {
     glClearColor(0.10f, 0.10f, 0.12f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+#ifdef BONUS
+    // Synthwave backdrop, drawn behind the object (fades in with the mode).
+    _background.draw(_time, _synthMix, _window.aspect());
+#endif
 
     // model = move * spin-around-gravity-center.
     // Read right-to-left: recenter on the centroid, rotate about the vertical
@@ -134,7 +149,11 @@ void App::render() {
     _shader.setInt("uLighting", _lighting ? 1 : 0);
     _shader.setInt("uTriplanar", _triplanar ? 1 : 0);
     _shader.setFloat("uTexScale", 1.0f / _mesh.radius);
+    Vec3 eye = _camera.eye();
+    _shader.setVec3("uViewPos", eye.x, eye.y, eye.z);
     _shader.setVec3("uLightDir", -0.4f, -0.8f, -0.6f);
+    _shader.setFloat("uSynthMix", _synthMix);
+    _shader.setFloat("uTime", _time);
 #endif
 
     _renderer.draw();
