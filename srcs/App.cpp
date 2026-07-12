@@ -158,6 +158,29 @@ void App::render() {
 
     _renderer.draw();
 
+#ifdef BONUS
+    // Bottom-right overlay: current toggle states (green = active).
+    auto line = [](const std::string& label, bool on,
+                   const char* onWord, const char* offWord) {
+        HudLine l;
+        l.text = label + (on ? onWord : offWord);
+        l.r = on ? 0.45f : 0.62f;
+        l.g = on ? 1.00f : 0.62f;
+        l.b = on ? 0.55f : 0.68f;
+        return l;
+    };
+    std::vector<HudLine> lines = {
+        {"-- TOGGLES --", 0.95f, 0.82f, 0.30f},
+        line("T texture  : ", _mixTarget > 0.5f, "ON", "OFF"),
+        line("L lighting : ", _lighting, "ON", "OFF"),
+        line("B texfit   : ", _triplanar, "TRIPLANAR", "PLANAR"),
+        line("Y synthwave: ", _synth, "ON", "OFF"),
+        line("SPACE spin : ", _autoRotate, "ON", "OFF"),
+        line("P wireframe: ", _wireframe, "ON", "OFF"),
+    };
+    _hud.draw(lines, _window.width(), _window.height());
+#endif
+
     _window.swapBuffers();
 }
 
