@@ -59,6 +59,43 @@ package needed.
 
 A bottom-right overlay shows the current state of every toggle (green = active).
 
+## Memory / leak testing
+
+`scop`'s own memory is RAII-managed (every GL object has a destructor that calls
+`glDelete*`, and the mesh/parser use standard containers), so it does not leak.
+
+**Always quit with `ESC`, not `Ctrl-C` or `kill`** — a clean exit is what runs
+the destructors. If you interrupt the process, the GL objects are never released
+and valgrind will (correctly) report them as lost.
+
+### 1. Prove our memory management is clean (no GL involved)
+
+Passing a bad path makes `scop` fail during parsing, before any window or GL
+context exists — so the report is 100% our own code:
+
+```sh
+valgrind --leak-check=full ./scop does_not_exist.obj
+# => definitely lost: 0 bytes / indirectly lost: 0 bytes
+```
+
+### 2. Full run with a window
+
+A real OpenGL program links GLFW, the Wayland/X11 client, the GPU driver and the
+window-decoration font stack (fontconfig/pango/...). Those libraries make
+one-time allocations they never free — they show up in valgrind but are **not**
+our code. `scop.supp` filters exactly those out:
+
+```sh
+valgrind --leak-check=full --suppressions=scop.supp ./scop resources/42.obj
+# ... then press ESC to quit
+# => definitely lost: 0 bytes / indirectly lost: 0 bytes
+```
+
+Without the suppression file, every remaining "lost" block has a backtrace
+inside `glfwCreateWindow`, `libwayland` or `libfontconfig` — never inside
+`scop::`. The residual "possibly lost" blocks are the GPU driver's worker
+threads, not leaks.
+
 ## Project layout
 
 - `srcs/` — hand-written C++: `math/` (Vec, Mat4), `mesh/` (OBJ parser, mesh),
@@ -71,3 +108,4 @@ A bottom-right overlay shows the current state of every toggle (green = active).
 - `includes/glad`, `vendor/` — vendored third-party: glad (GL loader),
   miniaudio (audio), font8x8 (HUD font).
 - `resources/` — test `.obj` models.
+- `scop.supp` — valgrind suppressions for third-party (non-scop) leaks.

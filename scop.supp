@@ -1,0 +1,142 @@
+# Valgrind leak suppressions for scop.
+#
+# These silence one-time allocations made by third-party libraries that scop
+# links against but does not own: GLFW (window/context creation), the Wayland
+# client, the GL driver stack, and the client-side window-decoration font stack
+# (libdecor -> pango/fontconfig/freetype/glib). None of these are scop code;
+# scop's own memory is RAII-managed and freed on a clean (ESC) exit.
+#
+# Usage: valgrind --leak-check=full --suppressions=scop.supp ./scop model.obj
+{
+   glfw-create-window
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   fun:glfwCreateWindow
+}
+{
+   glfw-internal
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   fun:_glfw*
+}
+{
+   glfw-init
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   fun:glfwInit
+}
+{
+   wayland-client
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   obj:*/libwayland-client.so*
+}
+{
+   wayland-cursor
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   obj:*/libwayland-cursor.so*
+}
+{
+   libdecor
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   obj:*/libdecor*
+}
+{
+   fontconfig
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   obj:*/libfontconfig.so*
+}
+{
+   pango
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   obj:*/libpango*
+}
+{
+   glib
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   obj:*/libglib*
+}
+{
+   gobject
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   obj:*/libgobject*
+}
+{
+   freetype
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   obj:*/libfreetype*
+}
+{
+   harfbuzz
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   obj:*/libharfbuzz*
+}
+{
+   cairo
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   obj:*/libcairo*
+}
+{
+   gl-glx
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   obj:*/libGLX*
+}
+{
+   gl-lib
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   obj:*/libGL.so*
+}
+{
+   egl
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   obj:*/libEGL*
+}
+{
+   mesa-dri
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   obj:*/dri/*
+}
+{
+   mesa-gallium
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   obj:*/libgallium*
+}
+{
+   pixman
+   Memcheck:Leak
+   match-leak-kinds: all
+   ...
+   obj:*/libpixman*
+}
