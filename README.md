@@ -1,6 +1,6 @@
 # scop
 
-A small OpenGL program (42 mini-project) that loads a `.obj` 3D model and
+A small OpenGL program that loads a `.obj` 3D model and
 displays it in perspective, spinning on its central axis, colored per facet,
 movable on 3 axes, with a smooth color ⇄ texture toggle.
 
@@ -20,7 +20,6 @@ make fclean   # remove objects and binaries
 ```
 
 Requires: a C++17 compiler, `GLFW`, and OpenGL (`libGL`).
-On Arch Linux: `sudo pacman -S glfw`.
 The bonus binary also links the vendored **miniaudio** (audio) — no extra system
 package needed.
 
@@ -45,16 +44,16 @@ package needed.
 
 ### Bonus (`./scop_bonus`)
 
-| Key / Input | Action |
-|-------------|--------|
-| `L` | Toggle flat lighting |
-| `B` | Toggle non-stretched (triplanar) texture — visible once `T` is on |
-| `Y` | Synthwave mode: neon rim + glitch + backdrop + music |
-| `Space` | Toggle auto-rotation |
-| `P` | Toggle wireframe |
-| `R` | Reset the camera |
-| `+` / `-` | Rotation speed |
-| Mouse drag | Orbit the camera |
+| Key / Input | Action                                                            |
+|-------------|--------                                                           |
+| `L`         | Toggle flat lighting |
+| `B`         | Toggle non-stretched (triplanar) texture — visible once `T` is on |
+| `Y`         | Synthwave mode: neon rim + glitch + backdrop + music |
+| `Space`     | Toggle auto-rotation |
+| `P`         | Toggle wireframe |
+| `R`         | Reset the camera |
+| `+` / `-`   | Rotation speed |
+| Mouse drag  | Orbit the camera |
 | Mouse wheel | Zoom |
 
 A bottom-right overlay shows the current state of every toggle (green = active).
