@@ -2,6 +2,7 @@
 
 # Folders requested to be untracked
 docs/
+pedago/
 
 # Project binaries
 /scop
