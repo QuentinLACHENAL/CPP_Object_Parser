@@ -1,6 +1,6 @@
 #include "render/Texture.hpp"
 
-#include <glad/gl.h>
+#include "render/OpenGL.hpp"
 
 #include <cstdint>
 #include <fstream>

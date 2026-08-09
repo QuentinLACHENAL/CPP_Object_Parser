@@ -1,5 +1,6 @@
 #include "mesh/ObjParser.hpp"
 
+#include <cmath>
 #include <cstdint>
 #include <fstream>
 #include <sstream>
@@ -35,7 +36,10 @@ static bool parseFaceToken(const std::string& token, std::size_t posCount, uint3
     if (first.empty())
         return false;
     try {
-        long raw = std::stol(first);
+        std::size_t parsed = 0;
+        long raw = std::stol(first, &parsed);
+        if (parsed != first.size())
+            return false;
         return resolveIndex(raw, posCount, out);
     } catch (const std::exception&) {
         return false;
@@ -62,17 +66,26 @@ Mesh ObjParser::loadFromFile(const std::string& path) {
             Vec3 p;
             if (!(ss >> p.x >> p.y >> p.z))
                 throw std::runtime_error("malformed vertex at line " + std::to_string(lineNo));
+            if (!std::isfinite(p.x) || !std::isfinite(p.y) || !std::isfinite(p.z))
+                throw std::runtime_error("non-finite vertex at line " + std::to_string(lineNo));
             positions.push_back(p);
         } else if (tag == "f") {
-            // Read every vertex reference of the face, keep valid position indices.
+            // Read every vertex reference. If any one is invalid, skip the
+            // complete face instead of silently changing its topology.
             std::vector<uint32_t> face;
             std::string token;
+            bool valid = true;
             while (ss >> token) {
+                if (!token.empty() && token[0] == '#')
+                    break;
                 uint32_t idx;
-                if (parseFaceToken(token, positions.size(), idx))
-                    face.push_back(idx);
+                if (!parseFaceToken(token, positions.size(), idx)) {
+                    valid = false;
+                    break;
+                }
+                face.push_back(idx);
             }
-            if (face.size() < 3)
+            if (!valid || face.size() < 3)
                 continue;           // degenerate face: skip, don't crash
             // Fan triangulation: (v0, vi, vi+1). Correct for convex faces,
             // which covers every provided model (concave n-gons would need

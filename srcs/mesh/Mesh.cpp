@@ -1,5 +1,6 @@
 #include "mesh/Mesh.hpp"
 
+#include <algorithm>
 #include <cmath>
 #include <limits>
 
@@ -30,31 +31,47 @@ Mesh Mesh::build(const std::vector<Vec3>& positions,
     if (positions.empty() || tri.size() < 3)
         return mesh; // empty mesh; caller reports the error
 
-    // --- Bounds + gravity center over the UNIQUE positions --------------------
-    // (Using unique positions avoids skewing the centroid by vertex duplication.)
+    // --- Bounds + visual center over positions used by valid triangles --------
     Vec3 lo{ std::numeric_limits<float>::max(),
              std::numeric_limits<float>::max(),
              std::numeric_limits<float>::max() };
     Vec3 hi{ -std::numeric_limits<float>::max(),
              -std::numeric_limits<float>::max(),
              -std::numeric_limits<float>::max() };
-    Vec3 sum{0, 0, 0};
-    for (const Vec3& p : positions) {
-        lo.x = std::min(lo.x, p.x); lo.y = std::min(lo.y, p.y); lo.z = std::min(lo.z, p.z);
-        hi.x = std::max(hi.x, p.x); hi.y = std::max(hi.y, p.y); hi.z = std::max(hi.z, p.z);
-        sum += p;
+    bool hasValidTriangle = false;
+    for (std::size_t t = 0; t + 2 < tri.size(); t += 3) {
+        uint32_t ids[3] = {tri[t], tri[t + 1], tri[t + 2]};
+        if (ids[0] >= positions.size() || ids[1] >= positions.size()
+            || ids[2] >= positions.size())
+            continue;
+        hasValidTriangle = true;
+        for (uint32_t id : ids) {
+            const Vec3& p = positions[id];
+            lo.x = std::min(lo.x, p.x); lo.y = std::min(lo.y, p.y); lo.z = std::min(lo.z, p.z);
+            hi.x = std::max(hi.x, p.x); hi.y = std::max(hi.y, p.y); hi.z = std::max(hi.z, p.z);
+        }
     }
+    if (!hasValidTriangle)
+        return mesh;
     mesh.boundsMin = lo;
     mesh.boundsMax = hi;
-    mesh.centroid = sum / static_cast<float>(positions.size());
+    // The v5 subject defines the object's local origin at its center. The
+    // bounding-box midpoint is stable for asymmetric meshes and corresponds to
+    // their visual center; a vertex average is biased by uneven tessellation.
+    // Unreferenced OBJ positions are ignored so they cannot distort framing.
+    mesh.center = (lo + hi) * 0.5f;
     mesh.radius = length(hi - lo) * 0.5f;
     if (mesh.radius == 0.0f)
         mesh.radius = 1.0f;
 
     Vec3 size = hi - lo;
-    // Guard against flat axes so planar-UV divisions stay finite.
+    // Guard against flat axes so planar-UV divisions stay finite. Project on
+    // the two largest dimensions: for a flat model such as the 42 logo this
+    // maps the complete animal image onto its broad front/back faces instead
+    // of squeezing it across the thin edge.
     float sx = size.x != 0.0f ? size.x : 1.0f;
     float sy = size.y != 0.0f ? size.y : 1.0f;
+    float sz = size.z != 0.0f ? size.z : 1.0f;
 
     // --- Expand each triangle into 3 vertices --------------------------------
     std::size_t triCount = tri.size() / 3;
@@ -83,9 +100,12 @@ Mesh Mesh::build(const std::vector<Vec3>& positions,
             v.position = p;
             v.color = color;
             v.normal = n;
-            // Mandatory: simple planar (XY) UV. Accurate on faces facing Z;
-            // Bonus B replaces this with a non-stretching projection.
-            v.uv = { (p.x - lo.x) / sx, (p.y - lo.y) / sy };
+            if (size.x <= size.y && size.x <= size.z)
+                v.uv = {(p.y - lo.y) / sy, (p.z - lo.z) / sz}; // project along X
+            else if (size.y <= size.x && size.y <= size.z)
+                v.uv = {(p.x - lo.x) / sx, (p.z - lo.z) / sz}; // project along Y
+            else
+                v.uv = {(p.x - lo.x) / sx, (p.y - lo.y) / sy}; // project along Z
 
             mesh.indices.push_back(static_cast<uint32_t>(mesh.vertices.size()));
             mesh.vertices.push_back(v);

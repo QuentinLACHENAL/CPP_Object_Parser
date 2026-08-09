@@ -1,10 +1,9 @@
 #pragma once
 
-// glad MUST be included before GLFW. GLFW_INCLUDE_NONE tells GLFW not to pull
-// in its own OpenGL headers, so glad is the single source of GL declarations.
-#include <glad/gl.h>
 #define GLFW_INCLUDE_NONE
 #include <GLFW/glfw3.h>
+
+#include "render/OpenGL.hpp"
 
 #include <string>
 #include <unordered_set>

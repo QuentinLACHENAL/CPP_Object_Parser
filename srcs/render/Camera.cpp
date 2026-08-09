@@ -14,7 +14,10 @@ Vec3 Camera::computeEye() const {
 
 void Camera::frame(const Mesh& mesh, float aspect) {
     _aspect = aspect;
-    _center = mesh.centroid;
+    // App's model matrix recenters every mesh at the world origin before it is
+    // drawn, so the camera must frame that transformed position, not the OBJ's
+    // original coordinates.
+    _center = Vec3{0.0f, 0.0f, 0.0f};
     _radius = mesh.radius;
 
     // Distance so the object's radius fits vertically, with a small margin.
@@ -44,7 +47,8 @@ void Camera::orbit(float dYaw, float dPitch) {
 }
 
 void Camera::zoom(float factor) {
-    _distance = std::clamp(_distance * factor, _radius * 0.5f, _radius * 20.0f);
+    // Keep the eye outside the bounding sphere so zoom cannot enter the mesh.
+    _distance = std::clamp(_distance * factor, _radius * 1.1f, _radius * 20.0f);
 }
 
 void Camera::resetView() {

@@ -5,7 +5,7 @@
 
 namespace scop {
 
-// Bonus-only audio playback (miniaudio). PIMPL keeps the ~90k-line miniaudio
+// Opt-in music-build playback (miniaudio). PIMPL keeps the ~90k-line miniaudio
 // header out of everything that includes this. Failure is non-fatal: if the
 // backend or file can't load, the app keeps running silently.
 class Audio {

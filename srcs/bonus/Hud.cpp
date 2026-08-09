@@ -1,8 +1,7 @@
 #include "bonus/Hud.hpp"
 
 #include "font8x8_basic.h" // char font8x8_basic[128][8], public domain
-
-#include <glad/gl.h>
+#include "render/OpenGL.hpp"
 
 #include <algorithm>
 #include <cstddef>

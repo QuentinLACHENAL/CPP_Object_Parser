@@ -1,6 +1,6 @@
 #include "bonus/Background.hpp"
 
-#include <glad/gl.h>
+#include "render/OpenGL.hpp"
 
 namespace scop {
 

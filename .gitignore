@@ -7,6 +7,8 @@ pedago/
 # Project binaries
 /scop
 /scop_bonus
+/scop_bonus_music
+/scop_tests
 *.out
 
 # Objects & build artifacts
@@ -14,6 +16,7 @@ pedago/
 *.d
 obj/
 obj_bonus/
+obj_bonus_music/
 build/
 .cache/
 

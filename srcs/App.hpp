@@ -9,9 +9,11 @@
 #include "render/Window.hpp"
 
 #ifdef BONUS
-#include "bonus/Audio.hpp"
 #include "bonus/Background.hpp"
 #include "bonus/Hud.hpp"
+#endif
+#ifdef BONUS_MUSIC
+#include "bonus/Audio.hpp"
 #endif
 
 #include <string>
@@ -19,8 +21,8 @@
 namespace scop {
 
 // Top-level application: owns the window and all GL objects, and runs the main
-// loop. Given a .obj path, it loads, uploads and displays the model spinning on
-// its gravity-center vertical axis, movable on 3 axes.
+// loop. Given a .obj path, it loads, uploads and displays the model centered at
+// the origin, with user-controlled rotation and translation on all three axes.
 class App {
 public:
     // Takes an already-parsed mesh so a bad .obj fails before any window/GL
@@ -38,10 +40,13 @@ private:
     Camera _camera;
 
     // Animation / interaction state.
-    float _angle = 0.0f;          // current rotation (radians)
-    float _rotSpeed = 0.6f;       // radians per second
-    Vec3 _offset{0, 0, 0};        // user translation (movement keys)
+    float _autoAngle = 1.570796f; // begin with the 42 logo's broad face visible
+    Vec3 _rotation{0, 0, 0};      // user rotations around X, Y and Z
+    Vec3 _offset{0, 0, 0};        // user translation on X, Y and Z
+    float _autoRotSpeed = 0.6f;   // automatic-spin radians per second
+    float _rotationSpeed = 1.2f;  // user-controlled radians per second
     float _moveSpeed = 1.0f;      // world units per second (scaled by radius)
+    bool _autoRotate = true;      // automatic Y spin can be paused (Space)
 
     // Color <-> texture blend, animated for the graded "smooth transition".
     float _mixFactor = 0.0f;      // 0 = per-facet color, 1 = texture
@@ -49,14 +54,15 @@ private:
     float _mixSpeed = 2.0f;       // units per second => ~0.5 s full fade
 
 #ifdef BONUS
-    Audio _audio;                 // synthwave soundtrack
+#ifdef BONUS_MUSIC
+    Audio _audio;                 // optional soundtrack, opt-in build only
+#endif
     Background _background;        // animated synthwave backdrop
     Hud _hud;                     // bottom-right toggle-state overlay
     float _time = 0.0f;           // running clock driving shader animation
     bool _lighting = true;        // flat Lambert shading (L)
     bool _triplanar = false;      // non-stretched texture projection (B)
     bool _wireframe = false;      // glPolygonMode toggle (P)
-    bool _autoRotate = true;      // spin on/off (Space)
     bool _synth = false;          // synthwave mode target (Y)
     float _synthMix = 0.0f;       // animated 0..1 synthwave amount
     bool _dragging = false;       // left mouse button held (orbit)

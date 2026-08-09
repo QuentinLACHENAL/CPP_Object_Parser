@@ -1,6 +1,6 @@
 #include "App.hpp"
 
-#include <glad/gl.h>
+#include "render/OpenGL.hpp"
 
 #include <algorithm>
 #include <iostream>
@@ -16,7 +16,7 @@ App::App(const std::string& objPath, Mesh mesh)
 #else
       _shader("shaders/object.vert", "shaders/object.frag"),
 #endif
-      _texture("assets/texture.bmp") {
+      _texture("assets/animal_texture.bmp") {
     // Mesh is already parsed and validated by the caller (before any GL exists).
     _renderer.upload(_mesh);
     _camera.frame(_mesh, _window.aspect());
@@ -27,11 +27,18 @@ App::App(const std::string& objPath, Mesh mesh)
     std::cout << "scop - loaded " << objPath << " (" << _mesh.triangleCount()
               << " triangles)\n"
               << "  move:  W/S = +/-Y   A/D = -/+X   Q/E = -/+Z\n"
+              << "  rotate: arrows = X/Y axes       Z/X = +/-Z\n"
               << "  T:     toggle color <-> texture (smooth fade)\n"
+              << "  Space: toggle automatic Y-axis rotation\n"
+              << "  R:     reset object transform\n"
 #ifdef BONUS
               << "  L:     toggle lighting         B: non-stretched texture\n"
+#ifdef BONUS_MUSIC
               << "  Y:     SYNTHWAVE mode (neon + glitch + music)\n"
-              << "  Space: auto-rotate on/off      P: wireframe    R: reset view\n"
+#else
+              << "  Y:     SYNTHWAVE visuals (neon + glitch)\n"
+#endif
+              << "  P:     wireframe\n"
               << "  +/-:   rotation speed          drag: orbit     wheel: zoom\n"
 #endif
               << "  ESC:   quit\n";
@@ -45,31 +52,54 @@ void App::processInput(float dt) {
     if (_window.isKeyPressed(GLFW_KEY_A)) dir.x -= 1.0f;
     if (_window.isKeyPressed(GLFW_KEY_E)) dir.z += 1.0f;
     if (_window.isKeyPressed(GLFW_KEY_Q)) dir.z -= 1.0f;
+    if (length(dir) > 1.0f)
+        dir = normalize(dir);
     _offset += dir * (_moveSpeed * dt);
+
+    Vec3 rotationDir{0, 0, 0};
+    if (_window.isKeyPressed(GLFW_KEY_UP)) rotationDir.x += 1.0f;
+    if (_window.isKeyPressed(GLFW_KEY_DOWN)) rotationDir.x -= 1.0f;
+    if (_window.isKeyPressed(GLFW_KEY_RIGHT)) rotationDir.y += 1.0f;
+    if (_window.isKeyPressed(GLFW_KEY_LEFT)) rotationDir.y -= 1.0f;
+    if (_window.isKeyPressed(GLFW_KEY_Z)) rotationDir.z += 1.0f;
+    if (_window.isKeyPressed(GLFW_KEY_X)) rotationDir.z -= 1.0f;
+    if (length(rotationDir) > 1.0f)
+        rotationDir = normalize(rotationDir);
+    _rotation += rotationDir * (_rotationSpeed * dt);
 
     // 'T' flips the target; the actual factor eases toward it in update().
     if (_window.consumeKeyPress(GLFW_KEY_T))
         _mixTarget = (_mixTarget > 0.5f) ? 0.0f : 1.0f;
+    if (_window.consumeKeyPress(GLFW_KEY_SPACE))
+        _autoRotate = !_autoRotate;
+    if (_window.consumeKeyPress(GLFW_KEY_R)) {
+        _offset = Vec3{0, 0, 0};
+        _rotation = Vec3{0, 0, 0};
+        _autoAngle = 1.570796f;
+#ifdef BONUS
+        _camera.resetView();
+#endif
+    }
 
 #ifdef BONUS
     if (_window.consumeKeyPress(GLFW_KEY_L)) _lighting = !_lighting;
     if (_window.consumeKeyPress(GLFW_KEY_B)) _triplanar = !_triplanar;
-    if (_window.consumeKeyPress(GLFW_KEY_SPACE)) _autoRotate = !_autoRotate;
     if (_window.consumeKeyPress(GLFW_KEY_P)) _wireframe = !_wireframe;
-    if (_window.consumeKeyPress(GLFW_KEY_R)) _camera.resetView();
     if (_window.consumeKeyPress(GLFW_KEY_Y)) {
         _synth = !_synth;
+#ifdef BONUS_MUSIC
         if (_synth)
             _audio.playLoop("assets/audio/synthwave.mp3");
         else
             _audio.stop();
+#endif
     }
 
     // Continuous rotation-speed tuning.
     if (_window.isKeyPressed(GLFW_KEY_EQUAL) || _window.isKeyPressed(GLFW_KEY_KP_ADD))
-        _rotSpeed += 1.0f * dt;
+        _autoRotSpeed += 1.0f * dt;
     if (_window.isKeyPressed(GLFW_KEY_MINUS) || _window.isKeyPressed(GLFW_KEY_KP_SUBTRACT))
-        _rotSpeed = std::max(0.0f, _rotSpeed - 1.0f * dt);
+        _autoRotSpeed = std::max(0.0f, _autoRotSpeed - 1.0f * dt);
 
     // Left-drag orbits the camera; the wheel zooms.
     double mx, my;
@@ -103,12 +133,10 @@ static float easeToward(float value, float target, float step) {
 void App::update(float dt) {
 #ifdef BONUS
     _time += dt;
-    if (_autoRotate)
-        _angle += _rotSpeed * dt;
     _synthMix = easeToward(_synthMix, _synth ? 1.0f : 0.0f, 3.0f * dt);
-#else
-    _angle += _rotSpeed * dt;
 #endif
+    if (_autoRotate)
+        _autoAngle += _autoRotSpeed * dt;
 
     // Color <-> texture transition (~0.5 s end to end), reversible.
     _mixFactor = easeToward(_mixFactor, _mixTarget, _mixSpeed * dt);
@@ -123,12 +151,14 @@ void App::render() {
     _background.draw(_time, _synthMix, _window.aspect());
 #endif
 
-    // model = move * spin-around-gravity-center.
-    // Read right-to-left: recenter on the centroid, rotate about the vertical
-    // (Y) axis there, then apply the user's translation.
+    // Read right-to-left: move the bounding-box center to the origin, apply the
+    // three local rotations there, then translate the rotated object in world
+    // space. The automatic spin is added to the user-controlled Y rotation.
     Mat4 model = Mat4::translate(_offset)
-               * Mat4::rotateY(_angle)
-               * Mat4::translate(_mesh.centroid * -1.0f);
+               * Mat4::rotateZ(_rotation.z)
+               * Mat4::rotateY(_rotation.y + _autoAngle)
+               * Mat4::rotateX(_rotation.x)
+               * Mat4::translate(_mesh.center * -1.0f);
 
     _camera.setAspect(_window.aspect());
 

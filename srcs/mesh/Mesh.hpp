@@ -25,7 +25,7 @@ public:
     std::vector<Vertex> vertices;
     std::vector<uint32_t> indices;
 
-    Vec3 centroid{0, 0, 0};       // gravity center = rotation pivot
+    Vec3 center{0, 0, 0};         // bounding-box center = local origin/pivot
     Vec3 boundsMin{0, 0, 0};
     Vec3 boundsMax{0, 0, 0};
     float radius = 1.0f;          // half the bounding-box diagonal (camera framing)
@@ -35,8 +35,9 @@ public:
 
     // Build a renderable mesh from unique positions and a flat list of triangle
     // indices (size is a multiple of 3, each triple = one triangle, 0-based into
-    // `positions`). Computes bounds/centroid/radius, then expands into per-face
-    // vertices with generated grayscale colors, geometric normals and planar UVs.
+    // `positions`). Computes bounds/center/radius, then expands into per-face
+    // vertices with generated grayscale colors, geometric normals and adaptive
+    // planar UVs on the two largest bounding-box dimensions.
     static Mesh build(const std::vector<Vec3>& positions,
                       const std::vector<uint32_t>& triangleIndices);
 };

@@ -1,6 +1,6 @@
 #include "render/Renderer.hpp"
 
-#include <glad/gl.h>
+#include "render/OpenGL.hpp"
 
 #include <cstddef>
 

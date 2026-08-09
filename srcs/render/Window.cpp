@@ -23,15 +23,6 @@ Window::Window(int width, int height, const std::string& title)
 
     glfwMakeContextCurrent(_window);
 
-    // Load the modern OpenGL function pointers from the driver. Every gl* call
-    // beyond OpenGL 1.1 is a driver-provided address that glad resolves here.
-    // Nothing GL-modern may be called before this line.
-    if (!gladLoadGL(glfwGetProcAddress)) {
-        glfwDestroyWindow(_window);
-        glfwTerminate();
-        throw std::runtime_error("failed to load OpenGL via glad");
-    }
-
     glfwSwapInterval(1); // vsync
 
     // Store `this` so the static C callbacks can reach the instance.
@@ -40,7 +31,9 @@ Window::Window(int width, int height, const std::string& title)
     glfwSetKeyCallback(_window, keyCallback);
     glfwSetScrollCallback(_window, scrollCallback);
 
-    glViewport(0, 0, width, height);
+    // Framebuffer pixels may differ from logical window units on HiDPI screens.
+    glfwGetFramebufferSize(_window, &_width, &_height);
+    glViewport(0, 0, _width, _height);
     glEnable(GL_DEPTH_TEST); // hidden-surface removal (graded: "hidden sides")
 }
 
