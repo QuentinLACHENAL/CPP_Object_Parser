@@ -1,0 +1,6 @@
+# A deliberately warped quad. Triangulation is selected in its dominant plane.
+v 0 0 0
+v 2 0 0
+v 2 2 0.4
+v 0 2 0
+f 1 2 3 4

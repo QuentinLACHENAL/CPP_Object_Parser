@@ -16,6 +16,25 @@ bool close(float a, float b) {
     return std::fabs(a - b) < kEpsilon;
 }
 
+float triangleAreaXY(const scop::Vertex& a, const scop::Vertex& b,
+                     const scop::Vertex& c) {
+    float twiceArea = (b.position.x - a.position.x) * (c.position.y - a.position.y)
+                    - (b.position.y - a.position.y) * (c.position.x - a.position.x);
+    return std::fabs(twiceArea) * 0.5f;
+}
+
+float meshAreaXY(const scop::Mesh& mesh) {
+    float area = 0.0f;
+    for (std::size_t i = 0; i < mesh.vertices.size(); i += 3) {
+        float triangleArea = triangleAreaXY(mesh.vertices[i],
+                                            mesh.vertices[i + 1],
+                                            mesh.vertices[i + 2]);
+        assert(triangleArea > kEpsilon);
+        area += triangleArea;
+    }
+    return area;
+}
+
 void expectVec(const scop::Vec3& actual, const scop::Vec3& expected) {
     assert(close(actual.x, expected.x));
     assert(close(actual.y, expected.y));
@@ -72,9 +91,44 @@ void testObjVariants() {
     assert(invalid.triangleCount() == 1);
 
     scop::Mesh logo = scop::ObjParser::loadFromFile("resources/42.obj");
-    scop::Mesh teapot = scop::ObjParser::loadFromFile("resources/teapot2.obj");
+    scop::Mesh originalTeapot = scop::ObjParser::loadFromFile("resources/teapot.obj");
+    scop::Mesh normalizedTeapot = scop::ObjParser::loadFromFile("resources/teapot2.obj");
+    scop::Mesh complexNgons = scop::ObjParser::loadFromFile("resources/lasergun.obj");
     assert(logo.triangleCount() == 76);
-    assert(teapot.triangleCount() == 6320);
+    assert(originalTeapot.triangleCount() == 6320);
+    assert(normalizedTeapot.triangleCount() == 6320);
+    assert(complexNgons.triangleCount() == 5957);
+}
+
+void testComplexPolygonTriangulation() {
+    scop::Mesh concave = scop::ObjParser::loadFromFile("tests/fixtures/concave.obj");
+    assert(concave.triangleCount() == 6);
+    // Outer 3x3 square minus the 1x2 notch. A triangle fan covers area 11.
+    assert(close(meshAreaXY(concave), 7.0f));
+    for (const scop::Vertex& vertex : concave.vertices)
+        assert(vertex.normal.z > 0.0f);
+
+    scop::Mesh clockwise =
+        scop::ObjParser::loadFromFile("tests/fixtures/concave_clockwise.obj");
+    assert(clockwise.triangleCount() == 6);
+    assert(close(meshAreaXY(clockwise), 7.0f));
+    for (const scop::Vertex& vertex : clockwise.vertices)
+        assert(vertex.normal.z < 0.0f);
+
+    scop::Mesh redundant =
+        scop::ObjParser::loadFromFile("tests/fixtures/redundant_vertices.obj");
+    assert(redundant.triangleCount() == 2);
+    assert(close(meshAreaXY(redundant), 2.0f));
+
+    scop::Mesh warped =
+        scop::ObjParser::loadFromFile("tests/fixtures/non_coplanar.obj");
+    assert(warped.triangleCount() == 2);
+    assert(close(meshAreaXY(warped), 4.0f));
+    for (const scop::Vertex& vertex : warped.vertices) {
+        assert(std::isfinite(vertex.normal.x));
+        assert(std::isfinite(vertex.normal.y));
+        assert(std::isfinite(vertex.normal.z));
+    }
 }
 
 void testMissingObjFails() {
@@ -92,6 +146,7 @@ void testMissingObjFails() {
 int main() {
     testMeshCenterAndPivot();
     testObjVariants();
+    testComplexPolygonTriangulation();
     testMissingObjFails();
     std::cout << "scop core tests: OK\n";
     return 0;

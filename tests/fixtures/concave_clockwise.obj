@@ -1,0 +1,10 @@
+# The same U shape as concave.obj, with the opposite winding.
+v 0 0 0
+v 3 0 0
+v 3 3 0
+v 2 3 0
+v 2 1 0
+v 1 1 0
+v 1 3 0
+v 0 3 0
+f 8 7 6 5 4 3 2 1
