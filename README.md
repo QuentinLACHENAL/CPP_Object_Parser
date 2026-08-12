@@ -90,8 +90,10 @@ the subject's window/event dependency allowance.
 ## Technical choices
 
 - Column-major matrices and column vectors match OpenGL's uniform layout.
-- Each OBJ face is triangulated and expanded to three vertices per triangle,
-  allowing flat per-facet colors and normals.
+- Each simple OBJ face, including concave and slightly non-coplanar polygons,
+  is projected on its dominant plane and triangulated with ear clipping. The
+  triangles retain their original 3D coordinates and are expanded for flat
+  per-facet colors and normals.
 - The object's bounding-box midpoint becomes its local origin, so all three
   rotations share a stable visual pivot even on unevenly tessellated models.
 - Adaptive planar UVs use the model's two largest dimensions so its broad faces
