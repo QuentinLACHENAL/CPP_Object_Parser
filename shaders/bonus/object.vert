@@ -13,6 +13,7 @@ uniform mat4 uProjection;
 flat out vec3 vColor;
 out vec2 vUV;
 flat out vec3 vNormal;
+flat out vec3 vObjNormal; // for object-space triplanar weights
 out vec3 vWorldPos;   // for view-dependent effects (neon rim)
 out vec3 vObjPos;     // for object-space triplanar mapping
 
@@ -20,6 +21,7 @@ void main() {
     vColor = aColor;
     vUV = aUV;
     vNormal = mat3(uModel) * aNormal;
+    vObjNormal = aNormal;
     vec4 world = uModel * vec4(aPos, 1.0);
     vWorldPos = world.xyz;
     vObjPos = aPos;

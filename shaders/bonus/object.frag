@@ -3,6 +3,7 @@
 flat in vec3 vColor;
 in vec2 vUV;
 flat in vec3 vNormal;
+flat in vec3 vObjNormal;
 in vec3 vWorldPos;
 in vec3 vObjPos;
 
@@ -22,11 +23,15 @@ out vec4 FragColor;
 // pattern keeps its world-space scale on faces of any orientation (Bonus B).
 vec3 triplanar(vec3 p, vec3 n) {
     vec3 an = abs(normalize(n));
-    an /= (an.x + an.y + an.z);
-    vec3 xp = texture(uTexture, p.yz * uTexScale).rgb;
-    vec3 yp = texture(uTexture, p.xz * uTexScale).rgb;
-    vec3 zp = texture(uTexture, p.xy * uTexScale).rgb;
-    return xp * an.x + yp * an.y + zp * an.z;
+
+    // Use only the dominant projection. This avoids blending two copies of
+    // the image on small or oblique faces, which is undesirable for a
+    // recognizable texture such as the kitten image.
+    if (an.x >= an.y && an.x >= an.z)
+        return texture(uTexture, p.yz * uTexScale).rgb;
+    if (an.y >= an.x && an.y >= an.z)
+        return texture(uTexture, p.xz * uTexScale).rgb;
+    return texture(uTexture, p.xy * uTexScale).rgb;
 }
 
 float hash(float x) {
@@ -35,7 +40,9 @@ float hash(float x) {
 
 void main() {
     vec3 N = normalize(vNormal);
-    vec3 tex = (uTriplanar == 1) ? triplanar(vObjPos, N) : texture(uTexture, vUV).rgb;
+    vec3 tex = (uTriplanar == 1)
+        ? triplanar(vObjPos, normalize(vObjNormal))
+        : texture(uTexture, vUV).rgb;
     vec3 base = mix(vColor, tex, uMixFactor);
 
     if (uLighting == 1) {
