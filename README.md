@@ -23,10 +23,11 @@ from the platform's `libGL`; no third-party function loader is embedded.
 
 Run these commands from the repository root.
 
-On Debian or Ubuntu, install every system dependency with this one-line command:
+Check for the dependencies (a C++17 compiler, GLFW 3 and OpenGL 3.3) and
+install them if they are missing, on Debian or Ubuntu, with one command:
 
 ```sh
-sudo apt-get update && sudo apt-get install -y build-essential libglfw3-dev libgl1-mesa-dev
+make deps
 ```
 
 Build and run the mandatory application:
@@ -39,9 +40,7 @@ make
 Other useful commands:
 
 ```sh
-make bonus    # build ./scop_bonus with visual extras
-make bonus MUSIC=1 # build ./scop_bonus_music with the optional soundtrack
-make test     # build and run CPU-only regression tests
+make bonus    # build ./scop_bonus with the visual extras
 make clean    # remove object files
 make fclean   # remove object files and binaries
 make re       # rebuild the mandatory application from scratch
@@ -79,13 +78,8 @@ The bonus binary keeps the mandatory controls and adds:
 | Left mouse drag | Orbit the camera |
 | Mouse wheel | Zoom |
 
-A bottom-right HUD reports the active bonus modes.
-
-`make bonus` is the dependency-compliant evaluation build and has no audio.
-`make bonus MUSIC=1` compiles an isolated `scop_bonus_music` binary with the
-vendored miniaudio backend; it never reuses or changes the standard bonus
-objects. This fun build is intentionally separate because miniaudio is outside
-the subject's window/event dependency allowance.
+A bottom-right HUD reports the active bonus modes. Its text uses the
+public-domain `font8x8` glyph table in `vendor/`, which is pixel data only.
 
 ## Technical choices
 
@@ -99,19 +93,19 @@ the subject's window/event dependency allowance.
 - Adaptive planar UVs use the model's two largest dimensions so its broad faces
   show the full mandatory texture; the bonus shader can switch to triplanar
   projection to limit stretching on differently oriented faces.
-- The mandatory and bonus binaries use the same allowed runtime dependency set.
+- The mandatory and bonus binaries link the same libraries: GLFW and libGL.
 
 ## Project layout
 
 - `srcs/math/`: hand-written vectors and matrices.
 - `srcs/mesh/`: OBJ parsing and renderable mesh construction.
 - `srcs/render/`: window, camera, shader, texture and GPU-buffer wrappers.
-- `srcs/bonus/`: visual bonus modules plus opt-in `Audio` support.
+- `srcs/bonus/`: the synthwave backdrop and the HUD overlay.
 - `shaders/`: GLSL programs loaded by the application's own shader loader.
 - `assets/animal_texture.bmp`: generated kitten/unicorn texture, decoded by the
   application's own BMP loader.
-- `resources/`: the 42 logo and additional OBJ models used for validation.
-- `tests/`: CPU-only regression tests for math, centering and OBJ parsing.
+- `resources/`: the 42 logo and the two teapots provided with the subject.
+- `vendor/`: the `font8x8` glyph table used by the bonus HUD.
 
 ## Resources
 
@@ -123,19 +117,7 @@ Classic references used for the project:
 - [Library of Congress: Wavefront OBJ file format](https://www.loc.gov/preservation/digital/formats/fdd/fdd000507.shtml)
 
 AI tools were used to compare subject versions 4 and 5, audit the existing
-implementation against the new requirements, assist with code and regression
-tests, and generate the source artwork for `assets/animal_texture.bmp`. The
+implementation against the new requirements, assist with code and testing,
+and generate the source artwork for `assets/animal_texture.bmp`. The
 project author remains responsible for reviewing, understanding and defending
 the resulting technical choices and implementation.
-
-## Memory checks
-
-Quit interactive runs with `Esc` so every RAII destructor executes.
-
-```sh
-valgrind --leak-check=full ./scop does_not_exist.obj
-valgrind --leak-check=full --suppressions=scop.supp ./scop resources/42.obj
-```
-
-The suppression file filters allocations owned by the window system and GPU
-driver; it does not suppress allocations from the `scop` namespace.
