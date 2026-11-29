@@ -2,7 +2,6 @@
 
 flat in vec3 vColor;
 in vec2 vUV;
-in vec3 vNormal;
 
 uniform sampler2D uTexture;
 uniform float uMixFactor; // 0 = per-facet color, 1 = texture (animated by 'T')
