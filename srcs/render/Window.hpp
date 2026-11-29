@@ -46,7 +46,6 @@ public:
     int width() const { return _width; }
     int height() const { return _height; }
     float aspect() const { return static_cast<float>(_width) / static_cast<float>(_height); }
-    GLFWwindow* handle() const { return _window; }
 
 private:
     GLFWwindow* _window = nullptr;

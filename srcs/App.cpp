@@ -71,7 +71,7 @@ void App::processInput(float dt) {
     if (_window.consumeKeyPress(GLFW_KEY_R)) {
         _offset = Vec3{0, 0, 0};
         _rotation = Vec3{0, 0, 0};
-        _autoAngle = 1.570796f;
+        _autoAngle = kFrontAngle;
 #ifdef BONUS
         _camera.resetView();
 #endif

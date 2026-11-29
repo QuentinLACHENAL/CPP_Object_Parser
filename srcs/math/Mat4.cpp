@@ -7,10 +7,6 @@ namespace scop {
 // Helper: index into column-major storage, (row, col) -> m[col*4 + row].
 static inline int idx(int row, int col) { return col * 4 + row; }
 
-Mat4 Mat4::identity() {
-    return Mat4{}; // default member init is already the identity
-}
-
 Mat4 Mat4::operator*(const Mat4& rhs) const {
     Mat4 r;
     for (int col = 0; col < 4; ++col) {
@@ -29,14 +25,6 @@ Mat4 Mat4::translate(const Vec3& t) {
     r.m[idx(0, 3)] = t.x;
     r.m[idx(1, 3)] = t.y;
     r.m[idx(2, 3)] = t.z;
-    return r;
-}
-
-Mat4 Mat4::scale(const Vec3& s) {
-    Mat4 r;
-    r.m[idx(0, 0)] = s.x;
-    r.m[idx(1, 1)] = s.y;
-    r.m[idx(2, 2)] = s.z;
     return r;
 }
 
@@ -61,27 +49,6 @@ Mat4 Mat4::rotateZ(float a) {
     float c = std::cos(a), s = std::sin(a);
     r.m[idx(0, 0)] = c;  r.m[idx(0, 1)] = -s;
     r.m[idx(1, 0)] = s;  r.m[idx(1, 1)] = c;
-    return r;
-}
-
-Mat4 Mat4::rotate(float a, const Vec3& axisIn) {
-    Vec3 ax = normalize(axisIn);
-    float c = std::cos(a), s = std::sin(a);
-    float t = 1.0f - c;
-    float x = ax.x, y = ax.y, z = ax.z;
-
-    Mat4 r;
-    r.m[idx(0, 0)] = t * x * x + c;
-    r.m[idx(1, 0)] = t * x * y + s * z;
-    r.m[idx(2, 0)] = t * x * z - s * y;
-
-    r.m[idx(0, 1)] = t * x * y - s * z;
-    r.m[idx(1, 1)] = t * y * y + c;
-    r.m[idx(2, 1)] = t * y * z + s * x;
-
-    r.m[idx(0, 2)] = t * x * z + s * y;
-    r.m[idx(1, 2)] = t * y * z - s * x;
-    r.m[idx(2, 2)] = t * z * z + c;
     return r;
 }
 

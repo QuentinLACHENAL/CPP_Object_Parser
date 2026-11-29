@@ -20,9 +20,6 @@ public:
     // Bind on the given texture unit (default 0) for the next draw call.
     void bind(unsigned int unit = 0) const;
 
-    int width() const { return _width; }
-    int height() const { return _height; }
-
 private:
     unsigned int _id = 0;
     int _width = 0;

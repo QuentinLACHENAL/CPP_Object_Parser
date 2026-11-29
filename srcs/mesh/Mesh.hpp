@@ -26,11 +26,8 @@ public:
     std::vector<uint32_t> indices;
 
     Vec3 center{0, 0, 0};         // bounding-box center = local origin/pivot
-    Vec3 boundsMin{0, 0, 0};
-    Vec3 boundsMax{0, 0, 0};
     float radius = 1.0f;          // half the bounding-box diagonal (camera framing)
 
-    bool empty() const { return vertices.empty() || indices.empty(); }
     std::size_t triangleCount() const { return indices.size() / 3; }
 
     // Build a renderable mesh from unique positions and a flat list of triangle

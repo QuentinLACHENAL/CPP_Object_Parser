@@ -25,15 +25,10 @@ struct Mat4 {
     // Matrix product: this * rhs.
     Mat4 operator*(const Mat4& rhs) const;
 
-    // --- Factories ----------------------------------------------------------
-    static Mat4 identity();
     static Mat4 translate(const Vec3& t);
-    static Mat4 scale(const Vec3& s);
     static Mat4 rotateX(float radians);
     static Mat4 rotateY(float radians);
     static Mat4 rotateZ(float radians);
-    // Rotation about an arbitrary normalized axis (Rodrigues).
-    static Mat4 rotate(float radians, const Vec3& axis);
 
     // Right-handed perspective projection. fovY in radians.
     static Mat4 perspective(float fovY, float aspect, float near, float far);

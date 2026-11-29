@@ -10,7 +10,7 @@ namespace scop {
 //
 // Supports:
 //   v  x y z [w]                     vertex positions (w ignored)
-//   f  a b c ...                     faces of any size (fan-triangulated)
+//   f  a b c ...                     faces of any size (ear clipping)
 //   f  a/b  a/b/c  a//c              pos / pos-uv / pos-uv-normal / pos-normal
 //   negative (relative) indices
 // Ignores (cleanly): vt, vn, o, g, s, usemtl, mtllib, comments, blank lines.

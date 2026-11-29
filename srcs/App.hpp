@@ -36,8 +36,11 @@ private:
     Texture _texture;
     Camera _camera;
 
+    // Start angle that shows the 42 logo's broad face to the camera.
+    static constexpr float kFrontAngle = 1.570796f;
+
     // Animation / interaction state.
-    float _autoAngle = 1.570796f; // begin with the 42 logo's broad face visible
+    float _autoAngle = kFrontAngle;
     Vec3 _rotation{0, 0, 0};      // user rotations around X, Y and Z
     Vec3 _offset{0, 0, 0};        // user translation on X, Y and Z
     float _autoRotSpeed = 0.6f;   // automatic-spin radians per second

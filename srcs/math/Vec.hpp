@@ -13,10 +13,6 @@ struct Vec2 {
 
     Vec2() = default;
     Vec2(float x_, float y_) : x(x_), y(y_) {}
-
-    Vec2 operator+(const Vec2& o) const { return {x + o.x, y + o.y}; }
-    Vec2 operator-(const Vec2& o) const { return {x - o.x, y - o.y}; }
-    Vec2 operator*(float s) const { return {x * s, y * s}; }
 };
 
 struct Vec3 {
@@ -33,7 +29,6 @@ struct Vec3 {
     Vec3 operator/(float s) const { return {x / s, y / s, z / s}; }
 
     Vec3& operator+=(const Vec3& o) { x += o.x; y += o.y; z += o.z; return *this; }
-    Vec3& operator-=(const Vec3& o) { x -= o.x; y -= o.y; z -= o.z; return *this; }
 };
 
 inline float dot(const Vec3& a, const Vec3& b) {
@@ -58,16 +53,5 @@ inline Vec3 normalize(const Vec3& v) {
         return {0.0f, 0.0f, 0.0f};
     return v / len;
 }
-
-struct Vec4 {
-    float x = 0.0f;
-    float y = 0.0f;
-    float z = 0.0f;
-    float w = 0.0f;
-
-    Vec4() = default;
-    Vec4(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
-    Vec4(const Vec3& v, float w_) : x(v.x), y(v.y), z(v.z), w(w_) {}
-};
 
 } // namespace scop
