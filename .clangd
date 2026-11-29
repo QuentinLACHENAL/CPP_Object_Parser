@@ -1,7 +1,0 @@
-# Editor (clangd) configuration — mirrors the Makefile include paths so the
-# language server resolves glad/GLFW headers. Not used by the build.
-CompileFlags:
-  Add:
-    - "-std=c++17"
-    - "-Iincludes"
-    - "-Isrcs"

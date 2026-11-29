@@ -1,6 +1,0 @@
-# A quad expressed with relative indices; expected result: two triangles.
-v -1 -1 0
-v  1 -1 0
-v  1  1 0
-v -1  1 0
-f -4 -3 -2 -1
