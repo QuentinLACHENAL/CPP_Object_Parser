@@ -33,11 +33,7 @@ App::App(const std::string& objPath, Mesh mesh)
               << "  R:     reset object transform\n"
 #ifdef BONUS
               << "  L:     toggle lighting         B: non-stretched texture\n"
-#ifdef BONUS_MUSIC
-              << "  Y:     SYNTHWAVE mode (neon + glitch + music)\n"
-#else
               << "  Y:     SYNTHWAVE visuals (neon + glitch)\n"
-#endif
               << "  P:     wireframe\n"
               << "  +/-:   rotation speed          drag: orbit     wheel: zoom\n"
 #endif
@@ -85,15 +81,7 @@ void App::processInput(float dt) {
     if (_window.consumeKeyPress(GLFW_KEY_L)) _lighting = !_lighting;
     if (_window.consumeKeyPress(GLFW_KEY_B)) _triplanar = !_triplanar;
     if (_window.consumeKeyPress(GLFW_KEY_P)) _wireframe = !_wireframe;
-    if (_window.consumeKeyPress(GLFW_KEY_Y)) {
-        _synth = !_synth;
-#ifdef BONUS_MUSIC
-        if (_synth)
-            _audio.playLoop("assets/audio/synthwave.mp3");
-        else
-            _audio.stop();
-#endif
-    }
+    if (_window.consumeKeyPress(GLFW_KEY_Y)) _synth = !_synth;
 
     // Continuous rotation-speed tuning.
     if (_window.isKeyPressed(GLFW_KEY_EQUAL) || _window.isKeyPressed(GLFW_KEY_KP_ADD))

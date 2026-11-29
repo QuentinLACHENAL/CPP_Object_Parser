@@ -12,9 +12,6 @@
 #include "bonus/Background.hpp"
 #include "bonus/Hud.hpp"
 #endif
-#ifdef BONUS_MUSIC
-#include "bonus/Audio.hpp"
-#endif
 
 #include <string>
 
@@ -54,9 +51,6 @@ private:
     float _mixSpeed = 2.0f;       // units per second => ~0.5 s full fade
 
 #ifdef BONUS
-#ifdef BONUS_MUSIC
-    Audio _audio;                 // optional soundtrack, opt-in build only
-#endif
     Background _background;        // animated synthwave backdrop
     Hud _hud;                     // bottom-right toggle-state overlay
     float _time = 0.0f;           // running clock driving shader animation
