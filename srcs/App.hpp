@@ -48,7 +48,7 @@ private:
     float _moveSpeed = 1.0f;      // world units per second (scaled by radius)
     bool _autoRotate = true;      // automatic Y spin can be paused (Space)
 
-    // Color <-> texture blend, animated for the graded "smooth transition".
+    // Color <-> texture blend, animated for a smooth transition.
     float _mixFactor = 0.0f;      // 0 = per-facet color, 1 = texture
     float _mixTarget = 0.0f;      // where 'T' is currently driving it
     float _mixSpeed = 2.0f;       // units per second => ~0.5 s full fade

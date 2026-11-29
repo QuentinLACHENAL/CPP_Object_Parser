@@ -34,7 +34,7 @@ Window::Window(int width, int height, const std::string& title)
     // Framebuffer pixels may differ from logical window units on HiDPI screens.
     glfwGetFramebufferSize(_window, &_width, &_height);
     glViewport(0, 0, _width, _height);
-    glEnable(GL_DEPTH_TEST); // hidden-surface removal (graded: "hidden sides")
+    glEnable(GL_DEPTH_TEST); // hidden-surface removal
 }
 
 Window::~Window() {

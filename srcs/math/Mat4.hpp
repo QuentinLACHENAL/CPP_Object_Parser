@@ -2,7 +2,7 @@
 
 #include "math/Vec.hpp"
 
-// Hand-written 4x4 matrix, written by hand as required by the subject.
+// Hand-written 4x4 matrix (no math library, as the subject requires).
 //
 // Storage is COLUMN-MAJOR: element at (row r, col c) lives at m[c * 4 + r].
 // This is the layout OpenGL expects, so data() passes straight to

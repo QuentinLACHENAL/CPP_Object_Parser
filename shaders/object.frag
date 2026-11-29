@@ -11,8 +11,8 @@ out vec4 FragColor;
 
 void main() {
     vec3 tex = texture(uTexture, vUV).rgb;
-    // Smooth blend between the facet color and the texture (the graded
-    // "smooth appearance" transition). uMixFactor is animated on the CPU.
+    // Smooth blend between the facet color and the texture; uMixFactor is
+    // animated on the CPU.
     vec3 color = mix(vColor, tex, uMixFactor);
     FragColor = vec4(color, 1.0);
 }

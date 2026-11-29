@@ -53,7 +53,7 @@ Mesh Mesh::build(const std::vector<Vec3>& positions,
     }
     if (!hasValidTriangle)
         return mesh;
-    // The v5 subject defines the object's local origin at its center. The
+    // The subject puts the object's local origin at its center. The
     // bounding-box midpoint is stable for asymmetric meshes and corresponds to
     // their visual center; a vertex average is biased by uneven tessellation.
     // Unreferenced OBJ positions are ignored so they cannot distort framing.
