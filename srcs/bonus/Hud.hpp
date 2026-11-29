@@ -24,7 +24,7 @@ public:
     Hud(const Hud&) = delete;
     Hud& operator=(const Hud&) = delete;
 
-    // Draw `lines` stacked in a panel anchored to the bottom-right corner.
+    // Draw `lines` stacked in a panel anchored to the top-right corner.
     void draw(const std::vector<HudLine>& lines, int viewW, int viewH) const;
 
 private:

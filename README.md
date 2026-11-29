@@ -78,7 +78,7 @@ The bonus binary keeps the mandatory controls and adds:
 | Left mouse drag | Orbit the camera |
 | Mouse wheel | Zoom |
 
-A bottom-right HUD reports the active bonus modes. Its text uses the
+A top-right HUD reports the active bonus modes. Its text uses the
 public-domain `font8x8` glyph table in `vendor/`, which is pixel data only.
 
 ## Technical choices

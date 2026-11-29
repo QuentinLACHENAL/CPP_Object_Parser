@@ -55,7 +55,7 @@ private:
 
 #ifdef BONUS
     Background _background;        // animated synthwave backdrop
-    Hud _hud;                     // bottom-right toggle-state overlay
+    Hud _hud;                     // top-right toggle-state overlay
     float _time = 0.0f;           // running clock driving shader animation
     bool _lighting = true;        // flat Lambert shading (L)
     bool _triplanar = false;      // non-stretched texture projection (B)

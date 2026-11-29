@@ -177,7 +177,7 @@ void App::render() {
     _renderer.draw();
 
 #ifdef BONUS
-    // Bottom-right overlay: current toggle states (green = active).
+    // Top-right overlay: current toggle states (green = active).
     auto line = [](const std::string& label, bool on,
                    const char* onWord, const char* offWord) {
         HudLine l;
